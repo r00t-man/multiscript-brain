@@ -75,6 +75,63 @@
 
 Подключитесь к серверу/ВМ по SSH под root (или пользователем с `sudo`).
 
+### Обновление и стандартные утилиты (рекомендуется)
+
+На новом сервере сначала рекомендуется обновить систему и поставить
+стандартные сетевые/диагностические утилиты. Ниже — неинтерактивный вариант:
+apt не спросит про автообновления безопасности, needrestart не покажет диалог.
+
+```bash
+sudo debconf-set-selections <<'EOF'
+unattended-upgrades unattended-upgrades/enable_auto_updates boolean true
+EOF
+
+sudo env DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a apt update
+sudo env DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a \
+  apt -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold \
+  full-upgrade -y
+sudo env DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a apt autoremove -y
+sudo env DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a apt autoclean -y
+
+sudo env DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a \
+  apt -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold \
+  install -y \
+  unattended-upgrades needrestart \
+  curl wget ca-certificates gnupg lsb-release \
+  git nano mc vim htop tmux screen jq unzip \
+  lsof dos2unix \
+  openssl rsync socat \
+  dnsutils mtr-tiny ncdu whois \
+  logrotate cron \
+  nftables
+
+sudo env DEBIAN_FRONTEND=noninteractive NEEDRESTART_MODE=a \
+  dpkg-reconfigure -plow unattended-upgrades
+```
+
+- `debconf-set-selections` заранее отвечает «Да» на вопрос о включении
+  автообновлений безопасности — поэтому `dpkg-reconfigure` не показывает
+  диалог.
+- `DEBIAN_FRONTEND=noninteractive` подавляет debconf-вопросы, а
+  `NEEDRESTART_MODE=a` автоматически перезапускает сервисы без вопроса.
+- Опции `Dpkg::Options::=--force-confdef/--force-confold` не дают dpkg
+  спрашивать про изменённые конфигурационные файлы.
+- Если `full-upgrade` обновит ядро, после подготовки выполните `sudo reboot`.
+
+После клонирования репозитория (шаг 5) тот же набор команд можно выполнить
+скриптом:
+
+```bash
+cd multiscript-brain
+sudo bash prepare-ubuntu.sh
+```
+
+`prepare-ubuntu.sh` отдельный и не входит в архив панели; он не трогает
+`/opt/multiscript-panel` и данные панели. Если вы уже выполнили ручные команды,
+скрипт запускать не обязательно.
+
+### Минимальные пакеты для установщика
+
 Ubuntu 24.04 уже содержит Python 3.12 и systemd. Убедитесь, что есть
 `python3-venv` и `python3-pip`; если нет — установите:
 
