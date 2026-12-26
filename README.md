@@ -41,17 +41,26 @@ Remnawave и подписки не копируются. После устано
 Для самой панели Docker не нужен; Docker ставится на целевые серверы
 операциями панели (например, при установке Remnawave-панели/нод).
 
-## Подготовка нового сервера (рекомендуется)
+## Быстрый старт
 
-Перед установкой панели обновите Ubuntu и поставьте стандартные сетевые и
-диагностические утилиты. После клонирования репозитория это делает скрипт:
+Порядок: клонируем репозиторий → проверяем файлы → при желании готовим Ubuntu →
+устанавливаем панель.
+
+### 1. Получить репозиторий
 
 ```bash
+git clone https://github.com/r00t-man/multiscript-brain.git
 cd multiscript-brain
+sha256sum -c SHA256SUMS
+```
+
+### 2. Подготовить сервер (рекомендуется)
+
+```bash
 sudo bash prepare-ubuntu.sh
 ```
 
-Он выполняет `apt update`, `full-upgrade`, `autoremove`, `autoclean`, ставит
+Скрипт выполняет `apt update`, `full-upgrade`, `autoremove`, `autoclean`, ставит
 `unattended-upgrades`, `needrestart` и набор утилит (`curl`, `wget`,
 `dnsutils`, `mtr-tiny`, `ncdu`, `whois`, `socat`, `nftables` и др.), затем
 включает автообновления безопасности без debconf-диалога: вопрос
@@ -59,15 +68,12 @@ sudo bash prepare-ubuntu.sh
 `needrestart` переводится в автоматический режим (`NEEDRESTART_MODE=a`).
 
 Если скрипт сообщил, что обновилось ядро и нужна перезагрузка, выполните
-`sudo reboot` перед установкой панели. Ручной вариант команд — в
-`INSTALL.md`, раздел «Подготовка сервера».
+`sudo reboot`, затем вернитесь в каталог `~/multiscript-brain`. Ручной вариант
+команд — в `INSTALL.md`, раздел «Подготовка сервера».
 
-## Быстрый старт
+### 3. Установить панель
 
 ```bash
-git clone https://github.com/r00t-man/multiscript-brain.git
-cd multiscript-brain
-sha256sum -c SHA256SUMS
 tar xzf multiscript-offline-6.15.1.tar.gz
 cd multiscript-offline-6.15.1
 sudo bash install.sh
